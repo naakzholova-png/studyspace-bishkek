@@ -230,3 +230,8 @@ body[data-view="list"] #detailView{max-width:720px;margin:0 auto}
 .addr-label{margin-top:8px;font-size:15px;color:var(--t)}
 .geo-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;color:var(--t);cursor:pointer}
 .geo-opt:hover{border-color:var(--p);background:#EEF2FF}
+
+
+/* карта не должна перекрывать Брони, Друзья, Профиль и окна (у Leaflet свои z-index до 1000) */
+.map-wrap{z-index:0}
+body[data-view="bookings"] .map-wrap,body[data-view="friends"] .map-wrap,body[data-view="profile"] .map-wrap{visibility:hidden}
