@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StudySpace — места для учёбы в Бишкеке</title>
+  <link rel="icon" href="/static/logo-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-view="map">
+  <header class="topbar">
+    <a class="logo" href="/" aria-label="StudySpace">
+      <img src="/static/logo-mark.svg" alt="" width="32" height="32">
+      <span>Study<b>Space</b></span>
+    </a>
+    <label class="search">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Например: тихо, с розетками, рядом с Ала-Тоо" autocomplete="off">
+    </label>
+    <nav class="tabbar" id="tabbar" aria-label="Разделы"></nav>
+    <nav class="top-actions" id="topActions"></nav>
+  </header>
+
+  <div class="filterbar" id="filterbar">
+    <div class="chips" id="chips"></div>
+    <div class="near" id="near"></div>
+  </div>
+
+  <main class="layout">
+    <aside class="panel" id="panel">
+      <div class="sheet-handle" id="sheetHandle"></div>
+      <section id="listView">
+        <div class="list-head"><b id="count">Загрузка…</b><span id="sortLabel"></span></div>
+        <div id="list" class="list"></div>
+      </section>
+      <section id="detailView" hidden></section>
+    </aside>
+    <div class="map-wrap">
+      <div id="map"></div>
+      <button class="map-btn" id="locateBtn" title="Моё местоположение">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/></svg>
+      </button>
+      <div class="legend"><b>Сейчас:</b><i class="dot low"></i>Мало<i class="dot mid"></i>Средне<i class="dot high"></i>Много</div>
+      <div class="pick-banner" id="pickBanner" hidden>Нажмите на карту, чтобы выбрать точку <button id="pickCancel">Отмена</button></div>
+      <button class="list-fab" id="toListBtn">Списком</button>
+    </div>
+    <section class="page" id="pageView" hidden></section>
+  </main>
+
+  <div class="modal-bg" id="modalBg" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
