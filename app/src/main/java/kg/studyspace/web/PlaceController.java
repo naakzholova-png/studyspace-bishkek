@@ -84,6 +84,12 @@ public class PlaceController {
         return social.reviews(id);
     }
 
+    @DeleteMapping("/reviews/{rid}")
+    public Map<String, Object> deleteReview(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable("rid") long rid) {
+        social.deleteReview(current.require(auth), rid);
+        return Map.of("ok", true);
+    }
+
     @GetMapping("/reviews/{rid}/photo")
     public org.springframework.http.ResponseEntity<byte[]> reviewPhoto(@PathVariable("rid") long rid) {
         Object[] ph = social.reviewPhoto(rid);
