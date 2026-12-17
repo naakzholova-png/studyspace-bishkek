@@ -297,7 +297,8 @@ async function openPlace(id) {
     <div>${reviews.length ? reviews.map(r => `
       <div class="review"><div class="row"><b>${esc(r.user)}</b><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span><span class="muted small">${esc(r.created_at.slice(0, 10))}</span></div>
       ${r.tags.length ? `<div class="row" style="margin:6px 0">${r.tags.map(t => `<span class="badge none">${esc(t)}</span>`).join('')}</div>` : ''}
-      ${r.text ? `<div>${esc(r.text)}</div>` : ''}</div>`).join('') : '<p class="muted">Пока нет отзывов — будьте первым.</p>'}</div>
+      ${r.text ? `<div>${esc(r.text)}</div>` : ''}
+      ${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank"><img class="review-photo" src="${esc(r.photo_url)}" alt="Фото" loading="lazy"></a>` : ''}</div>`).join('') : '<p class="muted">Пока нет отзывов — будьте первым.</p>'}</div>
     <div style="height:24px"></div>`;
   v.scrollIntoView({ block: 'start' }); $('#panel').scrollTop = 0;
   $('#backBtn').onclick = closePlace;
@@ -563,6 +564,9 @@ function openReview(p) {
     <div class="rate-input">${[1, 2, 3, 4, 5].map(i => `<button data-r="${i}">★</button>`).join('')}</div>
     <div class="seg">${REVIEW_TAGS.map(t => `<button class="chip" data-t="${t}">${t}</button>`).join('')}</div>
     <div class="field"><label>Комментарий</label><textarea id="rText" maxlength="1000" placeholder="Что понравилось, что нет?"></textarea></div>
+    <div class="field"><label>Фото (необязательно)</label>
+      <label class="btn btn-secondary btn-sm photo-pick">📷 Добавить фото<input type="file" id="rPhoto" accept="image/*" hidden></label>
+      <img id="rPreview" class="review-photo" hidden alt=""></div>
     <div class="err" id="rErr"></div>
     <button class="btn btn-primary btn-block" id="rSend" style="margin-top:16px">Опубликовать</button>`);
   $('#modal').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
@@ -571,13 +575,39 @@ function openReview(p) {
   $('#modal').querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     tags.has(b.dataset.t) ? tags.delete(b.dataset.t) : tags.add(b.dataset.t); b.classList.toggle('on');
   });
+  let photo = null;
+  $('#rPhoto').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      photo = await shrinkImage(f);
+      const pv = $('#rPreview'); pv.src = photo; pv.hidden = false;
+    } catch { $('#rErr').textContent = 'Не удалось открыть фото'; }
+  };
   $('#rSend').onclick = async () => {
     if (!rating) { $('#rErr').textContent = 'Поставьте оценку'; return; }
+    $('#rSend').disabled = true;
     try {
-      await api(`/api/places/${p.id}/reviews`, { method: 'POST', body: { rating, text: $('#rText').value, tags: [...tags] } });
-      closeModal(); toast('Спасибо за отзыв!'); openPlace(p.id);
-    } catch (e) { $('#rErr').textContent = e.message; }
+      await api(`/api/places/${p.id}/reviews`, { method: 'POST', body: { rating, text: $('#rText').value, tags: [...tags], photo } });
+      closeModal(); toast('Спасибо за отзыв!'); openPlace(p.id); loadPlaces();
+    } catch (e) { $('#rErr').textContent = e.message; $('#rSend').disabled = false; }
   };
+}
+
+// уменьшаем фото в браузере (до 1280 px, JPEG), чтобы оно весило ~100–300 КБ
+function shrinkImage(file, max = 1280) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
 }
 
 // ---------------- booking + demo payment ----------------
