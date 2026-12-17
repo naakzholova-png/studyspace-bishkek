@@ -239,3 +239,6 @@ body[data-view="bookings"] .map-wrap,body[data-view="friends"] .map-wrap,body[da
 /* фото в отзывах */
 .review-photo{display:block;max-width:100%;max-height:260px;margin-top:8px;border-radius:12px;object-fit:cover}
 .photo-pick{display:inline-flex;cursor:pointer}
+
+/* фото места: всегда целиком по центру (цветные заглушки сбрасывали масштаб) */
+.thumb[style*="background-image"],.photo[style*="background-image"]{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
