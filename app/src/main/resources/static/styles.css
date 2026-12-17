@@ -235,3 +235,7 @@ body[data-view="list"] #detailView{max-width:720px;margin:0 auto}
 /* карта не должна перекрывать Брони, Друзья, Профиль и окна (у Leaflet свои z-index до 1000) */
 .map-wrap{z-index:0}
 body[data-view="bookings"] .map-wrap,body[data-view="friends"] .map-wrap,body[data-view="profile"] .map-wrap{visibility:hidden}
+
+/* фото в отзывах */
+.review-photo{display:block;max-width:100%;max-height:260px;margin-top:8px;border-radius:12px;object-fit:cover}
+.photo-pick{display:inline-flex;cursor:pointer}
