@@ -242,3 +242,4 @@ body[data-view="bookings"] .map-wrap,body[data-view="friends"] .map-wrap,body[da
 
 /* фото места: всегда целиком по центру (цветные заглушки сбрасывали масштаб) */
 .thumb[style*="background-image"],.photo[style*="background-image"]{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.review-del{margin-top:8px;color:#B91C1C}
