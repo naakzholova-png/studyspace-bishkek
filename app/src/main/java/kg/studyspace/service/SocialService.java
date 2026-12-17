@@ -41,11 +41,12 @@ public class SocialService {
 
     public List<Map<String, Object>> reviews(int placeId) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> r : jdbc.queryForList("SELECT r.id, r.rating, r.text, r.tags, r.created_at, u.name, (r.photo IS NOT NULL) has_photo FROM reviews r "
+        for (Map<String, Object> r : jdbc.queryForList("SELECT r.id, r.user_id, r.rating, r.text, r.tags, r.created_at, u.name, (r.photo IS NOT NULL) has_photo FROM reviews r "
                 + "JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.id DESC LIMIT 50", placeId)) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", Db.l(r.get("id")));
             m.put("user", r.get("name"));
+            m.put("user_id", Db.l(r.get("user_id")));
             m.put("rating", Db.i(r.get("rating")));
             m.put("text", r.get("text"));
             String tags = Db.s(r.get("tags"));
@@ -55,6 +56,12 @@ public class SocialService {
             out.add(m);
         }
         return out;
+    }
+
+    /** Удалить свой отзыв (вместе с фото). */
+    public void deleteReview(long userId, long reviewId) {
+        int n = jdbc.update("DELETE FROM reviews WHERE id=? AND user_id=?", reviewId, userId);
+        if (n == 0) throw new ApiException(404, "Отзыв не найден или он не ваш");
     }
 
     /** Картинка отзыва: [тип, байты] или null. */
