@@ -80,8 +80,18 @@ public class PlaceController {
         if (b.get("tags") instanceof List<?> l) for (Object o : l) if (o != null) tags.add(o.toString());
         Integer rating = Db.i(b.get("rating"));
         if (rating == null) throw new ApiException(400, "Поставьте оценку");
-        social.addReview(uid, id, rating, Db.s(b.get("text")), tags);
+        social.addReview(uid, id, rating, Db.s(b.get("text")), tags, Db.s(b.get("photo")));
         return social.reviews(id);
+    }
+
+    @GetMapping("/reviews/{rid}/photo")
+    public org.springframework.http.ResponseEntity<byte[]> reviewPhoto(@PathVariable("rid") long rid) {
+        Object[] ph = social.reviewPhoto(rid);
+        if (ph == null) throw new ApiException(404, "Фото не найдено");
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType((String) ph[0]))
+                .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(7)))
+                .body((byte[]) ph[1]);
     }
 
     @PostMapping("/checkins")
