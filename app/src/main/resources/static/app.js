@@ -298,13 +298,21 @@ async function openPlace(id) {
       <div class="review"><div class="row"><b>${esc(r.user)}</b><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span><span class="muted small">${esc(r.created_at.slice(0, 10))}</span></div>
       ${r.tags.length ? `<div class="row" style="margin:6px 0">${r.tags.map(t => `<span class="badge none">${esc(t)}</span>`).join('')}</div>` : ''}
       ${r.text ? `<div>${esc(r.text)}</div>` : ''}
-      ${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank"><img class="review-photo" src="${esc(r.photo_url)}" alt="Фото" loading="lazy"></a>` : ''}</div>`).join('') : '<p class="muted">Пока нет отзывов — будьте первым.</p>'}</div>
+      ${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank"><img class="review-photo" src="${esc(r.photo_url)}" alt="Фото" loading="lazy"></a>` : ''}
+      ${state.user && state.user.id === r.user_id ? `<button class="btn btn-ghost btn-sm review-del" data-del="${r.id}">Удалить мой отзыв</button>` : ''}</div>`).join('') : '<p class="muted">Пока нет отзывов — будьте первым.</p>'}</div>
     <div style="height:24px"></div>`;
   v.scrollIntoView({ block: 'start' }); $('#panel').scrollTop = 0;
   $('#backBtn').onclick = closePlace;
   $('#routeBtn').onclick = () => openRoute(p);
   $('#hereBtn').onclick = () => openCheckin(p);
   $('#reviewBtn').onclick = () => openReview(p);
+  v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Точно удалить? Нажмите ещё раз'; return; }
+    try {
+      await api(`/api/reviews/${b.dataset.del}`, { method: 'DELETE' });
+      toast('Отзыв удалён'); openPlace(p.id); loadPlaces();
+    } catch (e) { toast(e.message); }
+  });
   $('#favBtn').onclick = () => toggleFav(p);
   if (p.bookable) $('#bookBtn').onclick = () => openBooking(p);
 }
