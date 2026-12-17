@@ -69,7 +69,13 @@ public class PlaceService {
         d.put("quiet", Db.i(r.get("quiet")));
         d.put("food", Db.i(r.get("food")));
         d.put("bookable", Db.isOne(r.get("bookable")));
-        d.put("photo_url", r.get("photo_url"));
+        Object photo = r.get("photo_url");
+        if (photo == null || photo.toString().isBlank()) {
+            // нет своей фотки у места — берём последнее фото из отзывов
+            List<Map<String, Object>> ph = jdbc.queryForList("SELECT id FROM reviews WHERE place_id=? AND photo IS NOT NULL ORDER BY id DESC LIMIT 1", id);
+            photo = ph.isEmpty() ? null : "/api/reviews/" + Db.l(ph.get(0).get("id")) + "/photo";
+        }
+        d.put("photo_url", photo);
         d.put("open_now", Hours.isOpen(h, now));
         d.put("closes_at", Hours.closesAt(h, now));
         d.put("busy_now", cur == null ? null : cur.get("level"));
