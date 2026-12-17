@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS reviews (
   tags VARCHAR(500),
   created_at TIMESTAMP NOT NULL
 );
+-- фото к отзыву (картинка JPEG в виде data:image/jpeg;base64,...)
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS photo CLOB;
 
 CREATE TABLE IF NOT EXISTS checkins (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
