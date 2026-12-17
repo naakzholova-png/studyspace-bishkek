@@ -778,4 +778,6 @@ $('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeo
 $('#locateBtn').onclick = async () => { await locate(); if (state.myPos) { state.near = 'me'; renderChips(); loadPlaces(); } };
 $('#toListBtn').onclick = () => setView('list');
 $('#sheetHandle').onclick = () => $('#panel').classList.toggle('expanded');
+// пока сайт открыт, раз в 4 минуты «будим» сервер — бесплатный Render засыпает через 15 минут тишины и стирает данные
+setInterval(() => fetch('/static/logo-mark.svg?ka=' + Date.now(), { cache: 'no-store' }).catch(() => {}), 4 * 60 * 1000);
 init();
