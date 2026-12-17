@@ -20,18 +20,28 @@ public class SocialService {
 
     // ---------- отзывы ----------
     public void addReview(long userId, int placeId, int rating, String text, List<String> tags) {
+        addReview(userId, placeId, rating, text, tags, null);
+    }
+
+    public void addReview(long userId, int placeId, int rating, String text, List<String> tags, String photo) {
+        if (photo != null && photo.isBlank()) photo = null;
+        if (photo != null) {
+            if (!photo.startsWith("data:image/jpeg;base64,") && !photo.startsWith("data:image/png;base64,") && !photo.startsWith("data:image/webp;base64,"))
+                throw new ApiException(400, "Фото должно быть картинкой");
+            if (photo.length() > 2_000_000) throw new ApiException(400, "Фото слишком большое");
+        }
         if (rating < 1 || rating > 5) throw new ApiException(400, "Оценка от 1 до 5");
         places.row(placeId); // проверка, что место есть
         String t = text == null ? "" : text.trim();
         if (t.length() > 1000) t = t.substring(0, 1000);
         String tagStr = tags == null ? "" : String.join("|", tags.subList(0, Math.min(6, tags.size())));
-        jdbc.update("INSERT INTO reviews (user_id,place_id,rating,text,tags,created_at) VALUES (?,?,?,?,?,?)",
-                userId, placeId, rating, t, tagStr, LocalDateTime.now());
+        jdbc.update("INSERT INTO reviews (user_id,place_id,rating,text,tags,photo,created_at) VALUES (?,?,?,?,?,?,?)",
+                userId, placeId, rating, t, tagStr, photo, LocalDateTime.now());
     }
 
     public List<Map<String, Object>> reviews(int placeId) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> r : jdbc.queryForList("SELECT r.id, r.rating, r.text, r.tags, r.created_at, u.name FROM reviews r "
+        for (Map<String, Object> r : jdbc.queryForList("SELECT r.id, r.rating, r.text, r.tags, r.created_at, u.name, (r.photo IS NOT NULL) has_photo FROM reviews r "
                 + "JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.id DESC LIMIT 50", placeId)) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", Db.l(r.get("id")));
@@ -40,10 +50,21 @@ public class SocialService {
             m.put("text", r.get("text"));
             String tags = Db.s(r.get("tags"));
             m.put("tags", tags == null || tags.isEmpty() ? List.of() : Arrays.asList(tags.split("\\|")));
+            m.put("photo_url", Boolean.TRUE.equals(r.get("has_photo")) ? "/api/reviews/" + Db.l(r.get("id")) + "/photo" : null);
             m.put("created_at", Db.ts(r.get("created_at")).toString().replace('T', ' '));
             out.add(m);
         }
         return out;
+    }
+
+    /** Картинка отзыва: [тип, байты] или null. */
+    public Object[] reviewPhoto(long reviewId) {
+        List<String> r = jdbc.queryForList("SELECT photo FROM reviews WHERE id=?", String.class, reviewId);
+        if (r.isEmpty() || r.get(0) == null) return null;
+        String s = r.get(0);
+        int comma = s.indexOf(',');
+        String type = s.substring(5, s.indexOf(';'));
+        return new Object[]{type, Base64.getDecoder().decode(s.substring(comma + 1))};
     }
 
     // ---------- «Я здесь» ----------
